@@ -1,0 +1,17 @@
+{
+  "name": "PolicyPal",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install -r requirements.txt && python ingest.py",
+  "forwardPorts": [8501],
+  "portsAttributes": {
+    "8501": { "label": "PolicyPal chat", "onAutoForward": "openBrowser" }
+  },
+  "secrets": {
+    "ANTHROPIC_API_KEY": {
+      "description": "Your Claude API key from console.anthropic.com (starts with sk-ant-)"
+    }
+  },
+  "customizations": {
+    "vscode": { "extensions": ["ms-python.python"] }
+  }
+}

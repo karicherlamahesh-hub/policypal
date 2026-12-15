@@ -1,0 +1,9 @@
+# Versions tested with PolicyPal (December 2026)
+anthropic==2.21.0
+qdrant-client==1.20.1
+fastembed==0.10.0
+pymupdf==2.2
+streamlit==1.68.0
+python-dotenv==1.2.4
+pandas==3.1.2
+pytest==9.2.0
