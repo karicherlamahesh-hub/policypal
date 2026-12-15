@@ -126,7 +126,7 @@ Open `http://localhost:8501` in your browser. To stop PolicyPal, press **Ctrl + 
 
 - **Chat page:** ask questions, open **Sources checked** to see the exact policy text used, and rate answers with 👍 or 👎.
 - **Role selector** (left side): switch between Employee, Case Team and HR / Admin to see role-based access.
-- **Insights page** (left side): usage, unanswered questions and cost.
+- **Insights** (left menu): usage, unanswered questions and cost.
 - **Changing policies:** put new or updated PDFs in `data/policies`, then either run `python ingest.py` while the app is closed, or choose the HR / Admin role and click **Rebuild index from PDFs**.
 
 PDFs work best when sections are numbered like `3. Probation` and rules like `3.4 Leave in the first 30 days...`.
@@ -142,9 +142,10 @@ python eval/run_eval.py --answers   # also checks Claude's answers (about $0.50)
 ## Project structure
 
 ```
-app.py                  chat screen
+app.py                  starts PolicyPal (menu)
+chat.py                 chat screen
 .devcontainer/          GitHub Codespaces setup
-pages/1_Insights.py     insights dashboard
+views/insights.py       insights dashboard
 ingest.py               builds the search index from the PDFs
 check_setup.py          setup checker
 policypal/
