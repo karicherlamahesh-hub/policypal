@@ -49,6 +49,16 @@ ROLE_ACCESS = {
 }
 DEFAULT_ROLE = "Case Team (Writer / Case Manager)"
 
+# ---------------------------------------------------------------- Limits
+# Maximum questions per day for the whole app (0 = no limit). Protects
+# your Claude bill when the app is online.
+def daily_question_limit() -> int:
+    """Read when needed, so a limit set in Streamlit Cloud secrets applies."""
+    try:
+        return max(0, int(os.getenv("POLICYPAL_DAILY_LIMIT", "0") or 0))
+    except ValueError:
+        return 0
+
 # ---------------------------------------------------------------- Cost
 # US dollars per 1 million tokens, used only for the Insights page estimate.
 # Check https://www.anthropic.com/pricing for current prices.

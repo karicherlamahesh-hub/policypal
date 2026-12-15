@@ -39,3 +39,9 @@ def read_events() -> list[dict]:
                 except json.JSONDecodeError:
                     continue  # skip a half-written line
     return events
+
+
+def answers_today() -> int:
+    """How many questions were answered today (UTC)."""
+    today = datetime.now(timezone.utc).date().isoformat()
+    return sum(1 for e in read_events() if e.get("kind") == "answer" and e.get("time", "").startswith(today))

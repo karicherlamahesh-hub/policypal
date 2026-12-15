@@ -55,6 +55,29 @@ Use this option on a work laptop or any computer where you can't install softwar
 
 To check the setup at any time, run `python check_setup.py` in the codespace terminal.
 
+## Option C: Put it online with a password (Streamlit Community Cloud, free)
+
+This gives you a web link that recruiters can open on any device. A password and a daily question limit protect your Claude credit.
+
+1. **Set a spending limit first.** In [console.anthropic.com](https://console.anthropic.com), open **Settings → Limits** and set a low monthly spend limit, for example $10. This is the real safety net.
+2. Go to [share.streamlit.io](https://share.streamlit.io) and click **Continue with GitHub**. Allow Streamlit to see your repositories, including private ones.
+3. Click **Create app**, then choose **Deploy a public app from GitHub** if asked.
+4. Fill in the form:
+   - **Repository:** `karicherlamahesh-hub/policypal`
+   - **Branch:** `main`
+   - **Main file path:** `app.py`
+   - **App URL:** pick a name, for example `policypal-demo`
+5. Click **Advanced settings**. Choose **Python 3.12**, then paste this into the **Secrets** box, using your own key and a password you choose:
+   ```
+   ANTHROPIC_API_KEY = "sk-ant-..."
+   POLICYPAL_PASSWORD = "choose-a-password"
+   POLICYPAL_DAILY_LIMIT = "50"
+   ```
+6. Click **Save**, then **Deploy**. The first start takes about 5 to 10 minutes while it installs everything and builds the search index.
+7. Open the link, enter your password and ask a question.
+
+To share it, send people the link and the password. Change the password at any time under **Manage app → Settings → Secrets**. The app sleeps after 12 hours without visitors; the next visitor wakes it up in about a minute.
+
 ## Option B: Run it on your own computer
 
 ### Setup (about 15 minutes, one time only)

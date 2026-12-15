@@ -10,7 +10,6 @@ import streamlit as st
 from policypal import config
 from policypal.logger import read_events
 
-st.set_page_config(page_title=f"{config.BOT_NAME} Insights", page_icon="📊", layout="wide")
 st.title("📊 PolicyPal Insights")
 
 events = read_events()

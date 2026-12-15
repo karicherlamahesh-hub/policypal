@@ -6,11 +6,10 @@ import streamlit as st
 
 from policypal import config
 from policypal.assistant import PolicyAssistant, Turn
-from policypal.logger import log_event
+from policypal.logger import answers_today, log_event
 from policypal.parsing import load_all
 from policypal.search import FastEmbedder, PolicyIndex
 
-st.set_page_config(page_title=f"{config.BOT_NAME} | {config.COMPANY_NAME}", page_icon="💬", layout="centered")
 
 EXAMPLES = [
     "I joined 2 weeks ago. Can I take leave for Sankranti?",
@@ -107,6 +106,11 @@ if not st.session_state.messages and not question:
     for example in EXAMPLES:
         if st.button(example, width="stretch"):
             question = example
+
+limit = config.daily_question_limit()
+if question and limit and answers_today() >= limit:
+    st.warning("PolicyPal has reached today's question limit for this demo. Please come back tomorrow.")
+    question = None
 
 if question:
     # Failed turns are shown on screen but not sent to Claude again.
