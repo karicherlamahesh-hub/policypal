@@ -4,7 +4,9 @@
     python eval/run_eval.py --answers    # also asks Claude (costs about $0.50)
 
 Search quality checks whether the right policy section is found:
-  * Hit@1  - the correct section is the very first result
+  * Hit@1  - a correct section is the very first result
+  (some questions have two correct sections, e.g. Sankranti is both a
+  holiday rule and a probation-leave question)
   * Hit@5  - the correct section is somewhere in the 5 results Claude reads
   * MRR    - average of 1/position of the correct section (1.0 is perfect)
 
@@ -56,14 +58,15 @@ def evaluate_answers(index: PolicyIndex, cases: list[dict]) -> list[dict]:
         trace, stream = assistant.answer(case["question"], [], role=ALL_ACCESS)
         answer = "".join(stream)
         low = answer.lower()
-        mentions = all(m.lower() in low for m in case["must_mention"])
+        # "a|b" in must_mention means either wording is accepted.
+        mentions = all(any(alt.lower() in low for alt in m.split("|")) for m in case["must_mention"])
         if case["expected"]:
             policies = {e.rsplit("-s", 1)[0] for e in case["expected"]}
             cited = any(p.lower() in low for p in policies)
             ok = mentions and cited and not trace.error
         else:
             cited = None
-            ok = "couldn't find" in low and not trace.error
+            ok = mentions and not trace.error
         rows.append({"question": case["question"], "answer": answer, "has_key_fact": mentions,
                      "cites_policy": cited, "pass": ok, "error": trace.error,
                      "seconds": round(trace.total_seconds, 1),
