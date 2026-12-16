@@ -2,6 +2,8 @@
 
 PolicyPal answers employee questions about company policies, such as leave, IT help, data security, case workflow and petition drafting. It answers **only** from the policy documents and cites the exact clause, for example `[KP-HR-01 §3.4]`. When the answer isn't in the policies, it says so and points to HR instead of guessing.
 
+**Live demo:** [policypal-demo.streamlit.app](https://policypal-demo.streamlit.app/) (password protected; ask the author for access)
+
 It is built for **Kaveri Pathway Immigration Services**, a *fictional* Hyderabad company that prepares US EB-1A, EB-2 NIW and O-1A petitions.
 
 ## What makes it advanced
