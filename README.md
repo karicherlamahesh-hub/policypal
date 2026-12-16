@@ -34,6 +34,12 @@ Measured on a 30-question test set (`eval/run_eval.py`), including questions the
 
 The answer combines two different policy sections, and each fact links to its clause.
 
+## Screenshots
+
+| A cited answer | Home screen | Password screen |
+|---|---|---|
+| ![PolicyPal answering an NIW drafting question with clause citations](docs/screenshots/answer.png) | ![PolicyPal home screen with role selector and example questions](docs/screenshots/home.png) | ![Password screen of the live demo](docs/screenshots/password.png) |
+
 ## Design decisions
 
 - **Hybrid search, not just vectors.** Immigration work is full of exact terms (I-140, Dhanasar, RFE, P1 ticket) that pure meaning-based search handles poorly. BM25 keyword search runs next to dense embeddings, and Reciprocal Rank Fusion merges the two lists.
