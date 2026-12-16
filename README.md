@@ -1,10 +1,47 @@
 # PolicyPal: RAG-Based AI Policy Assistant
 
-PolicyPal answers employee questions about company policies, such as leave, IT help, data security, case workflow and petition drafting. It answers **only** from the policy documents and cites the exact clause, for example `[KP-HR-01 §3.4]`. When the answer isn't in the policies, it says so and points to HR instead of guessing.
+**An internal AI assistant that answers employee policy questions in seconds, cites the exact clause, and says "I don't know" instead of guessing.**
 
 **Live demo:** [policypal-demo.streamlit.app](https://policypal-demo.streamlit.app/) (password protected; ask the author for access)
 
-It is built for **Kaveri Pathway Immigration Services**, a *fictional* Hyderabad company that prepares US EB-1A, EB-2 NIW and O-1A petitions.
+![Python](https://img.shields.io/badge/Python-3.12-3776AB) ![Claude](https://img.shields.io/badge/LLM-Claude%20Opus%205.5-D97757) ![Qdrant](https://img.shields.io/badge/Vector%20DB-Qdrant-DC244C) ![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B) ![Tests](https://img.shields.io/badge/tests-32%20passing-2EA44F)
+
+## The problem
+
+New employees ask HR the same questions every week: *Can I take leave in my first month? My laptop broke, who do I call? Can I paste a client's CV into ChatGPT?* Large Indian IT firms now answer most of these with internal AI assistants. PolicyPal is a working version of that idea, built for **Kaveri Pathway Immigration Services**, a *fictional* Hyderabad company that prepares US EB-1A, EB-2 NIW and O-1A petitions.
+
+The knowledge base is 5 policy documents (HR, IT and data security, case workflow, petition drafting standards and client communication), written as sample data for this project.
+
+## Results
+
+Measured on a 30-question test set (`eval/run_eval.py`), including questions the policies do *not* cover:
+
+| Metric | Result |
+|---|---|
+| Right policy section ranked 1st (Hit@1) | **96%** |
+| Right policy section in the top 5 sent to Claude (Hit@5) | **100%** |
+| Mean reciprocal rank | **0.98** |
+| Answers with the key fact and a correct citation | **28 / 30** on the first run; both misses were scoring-script wording, not wrong answers |
+| Out-of-scope questions answered with "couldn't find" instead of a guess | **3 / 3** |
+| Average response time | **about 5 seconds** |
+| Cost per question | **about $0.015 (₹1.3)** |
+
+## Example
+
+> **Q:** I joined 2 weeks ago. Can I take leave for Sankranti?
+>
+> **PolicyPal:** Good news: you don't need to apply for leave for Sankranti. It is one of our fixed company holidays [KP-HR-01 §5.2]. Since you joined 2 weeks ago, you are still in your first 30 days, so any *extra* days are allowed only for medical or family emergencies, with approval from your Reporting Manager and HR [KP-HR-01 §3.4].
+
+The answer combines two different policy sections, and each fact links to its clause.
+
+## Design decisions
+
+- **Hybrid search, not just vectors.** Immigration work is full of exact terms (I-140, Dhanasar, RFE, P1 ticket) that pure meaning-based search handles poorly. BM25 keyword search runs next to dense embeddings, and Reciprocal Rank Fusion merges the two lists.
+- **Rerank before generating.** A cross-encoder re-reads the 15 candidates, and only the best 5 reach Claude. That keeps prompts small and accurate.
+- **Chunk by policy section.** Chunks follow the documents' own numbering, so a rule is never cut in half and every answer can cite `§3.4`.
+- **Privacy before the API.** Passport, A-number, USCIS receipt, Aadhaar and PAN numbers are masked before a question leaves the server or reaches the logs, which mirrors the company's own data policy.
+- **Measured, not assumed.** An evaluation script with a fixed question set scores search and answer quality, so every change can be compared with a number.
+- **Free where possible.** Embeddings, keyword search, reranking and the vector database all run locally, and only answer generation is paid.
 
 ## What makes it advanced
 
@@ -34,18 +71,20 @@ flowchart LR
     DB --> S
 ```
 
-## Option A: Run it in your browser with GitHub Codespaces (nothing to install)
+## Run it yourself
+
+### Option A: Run it in your browser with GitHub Codespaces (nothing to install)
 
 Use this option on a work laptop or any computer where you can't install software. The code runs on a free cloud computer from GitHub. Personal GitHub accounts get free monthly Codespaces hours, which is plenty for this project.
 
-### One time only
+#### One time only
 
 1. **Get a Claude API key.** Go to [console.anthropic.com](https://console.anthropic.com), sign up and add $5 under **Billing**. Then open **API Keys**, click **Create Key** and copy the key. It starts with `sk-ant-`.
 2. **Save the key as a Codespaces secret.** This keeps it out of the code. On GitHub, click your profile picture, then **Settings → Codespaces → New secret**. Set **Name** to `ANTHROPIC_API_KEY`, paste the key into **Value**, choose the `policypal` repository under **Repository access**, and click **Add secret**.
 3. **Create the codespace.** Open the `policypal` repository on GitHub and click the green **Code** button. Choose the **Codespaces** tab, then **Create codespace on main**.
 4. **Wait about 5 minutes.** The first start installs everything and builds the search index. You'll see VS Code open in the browser, with a terminal at the bottom showing progress.
 
-### Every time you want to use it
+#### Every time you want to use it
 
 1. Go to [github.com/codespaces](https://github.com/codespaces) and open your PolicyPal codespace.
 2. In the terminal at the bottom, type the line below and press Enter:
@@ -57,52 +96,29 @@ Use this option on a work laptop or any computer where you can't install softwar
 
 To check the setup at any time, run `python check_setup.py` in the codespace terminal.
 
-## Option C: Put it online with a password (Streamlit Community Cloud, free)
+### Option B: Run it on your own computer
 
-This gives you a web link that recruiters can open on any device. A password and a daily question limit protect your Claude credit.
-
-1. **Set a spending limit first.** In [console.anthropic.com](https://console.anthropic.com), open **Settings → Limits** and set a low monthly spend limit, for example $10. This is the real safety net.
-2. Go to [share.streamlit.io](https://share.streamlit.io) and click **Continue with GitHub**. Allow Streamlit to see your repositories, including private ones.
-3. Click **Create app**, then choose **Deploy a public app from GitHub** if asked.
-4. Fill in the form:
-   - **Repository:** `karicherlamahesh-hub/policypal`
-   - **Branch:** `main`
-   - **Main file path:** `app.py`
-   - **App URL:** pick a name, for example `policypal-demo`
-5. Click **Advanced settings**. Choose **Python 3.12**, then paste this into the **Secrets** box, using your own key and a password you choose:
-   ```
-   ANTHROPIC_API_KEY = "sk-ant-..."
-   POLICYPAL_PASSWORD = "choose-a-password"
-   POLICYPAL_DAILY_LIMIT = "50"
-   ```
-6. Click **Save**, then **Deploy**. The first start takes about 5 to 10 minutes while it installs everything and builds the search index.
-7. Open the link, enter your password and ask a question.
-
-To share it, send people the link and the password. Change the password at any time under **Manage app → Settings → Secrets**. The app sleeps after 12 hours without visitors; the next visitor wakes it up in about a minute.
-
-## Option B: Run it on your own computer
-
-### Setup (about 15 minutes, one time only)
+#### Setup (about 15 minutes, one time only)
 
 You need a computer with internet access and a Claude API key. You don't need to write any code.
 
-#### 1. Install Python
+##### 1. Install Python
 
 Download **Python 3.12** from [python.org/downloads](https://www.python.org/downloads/) and install it.
 On Windows, **tick "Add python.exe to PATH"** on the first screen of the installer.
 
-#### 2. Get a Claude API key
+##### 2. Get a Claude API key
 
 1. Go to [console.anthropic.com](https://console.anthropic.com) and sign up.
 2. Add credit under **Billing**. $5 is plenty for building and testing.
 3. Open **API Keys**, click **Create Key** and copy the key. It starts with `sk-ant-`.
 
-#### 3. Open a terminal in the PolicyPal folder
+##### 3. Open a terminal in the PolicyPal folder
 
 - **Windows:** open the `policypal` folder in File Explorer, click the address bar, type `cmd` and press Enter.
 - **Mac:** right-click the `policypal` folder and choose **New Terminal at Folder**.
 
-#### 4. Install PolicyPal
+##### 4. Install PolicyPal
 
 Copy and paste these lines one at a time and press Enter after each.
 
@@ -126,7 +142,7 @@ open -e .env
 
 The last line opens the `.env` file. Paste your key after `ANTHROPIC_API_KEY=` (no spaces), then save and close it.
 
-#### 5. Check everything
+##### 5. Check everything
 
 ```
 python check_setup.py
@@ -134,11 +150,34 @@ python check_setup.py
 
 The first run downloads the free search models (about 200 MB). Every line should say `[OK]`.
 
-#### 6. Build the search index
+##### 6. Build the search index
 
 ```
 python ingest.py
 ```
+
+### Option C: Put it online with a password (Streamlit Community Cloud, free)
+
+This gives you a web link that recruiters can open on any device. A password and a daily question limit protect your Claude credit.
+
+1. **Set a spending limit first.** In [console.anthropic.com](https://console.anthropic.com), open **Settings → Limits** and set a low monthly spend limit, for example $10. This is the real safety net.
+2. Go to [share.streamlit.io](https://share.streamlit.io) and click **Continue with GitHub**. Allow Streamlit to see your repositories, including private ones.
+3. Click **Create app**, then choose **Deploy a public app from GitHub** if asked.
+4. Fill in the form:
+   - **Repository:** `karicherlamahesh-hub/policypal`
+   - **Branch:** `main`
+   - **Main file path:** `app.py`
+   - **App URL:** pick a name, for example `policypal-demo`
+5. Click **Advanced settings**. Choose **Python 3.12**, then paste this into the **Secrets** box, using your own key and a password you choose:
+   ```
+   ANTHROPIC_API_KEY = "sk-ant-..."
+   POLICYPAL_PASSWORD = "choose-a-password"
+   POLICYPAL_DAILY_LIMIT = "50"
+   ```
+6. Click **Save**, then **Deploy**. The first start takes about 5 to 10 minutes while it installs everything and builds the search index.
+7. Open the link, enter your password and ask a question.
+
+To share it, send people the link and the password. Change the password at any time under **Manage app → Settings → Secrets**. The app sleeps after 12 hours without visitors; the next visitor wakes it up in about a minute.
 
 ## Using PolicyPal
 
